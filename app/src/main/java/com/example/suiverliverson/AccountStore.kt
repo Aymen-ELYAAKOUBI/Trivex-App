@@ -206,12 +206,7 @@ class AccountStore(context: Context) {
     ) {
         val firebaseAuth = auth
         if (firebaseAuth == null) {
-            val localAccount = register(
-                firstName, lastName, age, license, login, password,
-                imageUri, gender, location, role, companyName
-            )
-            setCurrent(localAccount)
-            onResult(localAccount, null)
+            onResult(null, "Firebase Authentication is unavailable. Please try again when the service is available.")
             return
         }
 
@@ -244,7 +239,7 @@ class AccountStore(context: Context) {
                     age = resolvedAge,
                     license = resolvedLicense,
                     login = user.email ?: cleanLogin,
-                    passwordHash = hash(password),
+                    passwordHash = "",
                     imageUri = imageUri?.take(2048),
                     gender = cleanGender,
                     location = cleanLocation,
@@ -325,15 +320,7 @@ class AccountStore(context: Context) {
     ) {
         val firebaseAuth = auth
         if (firebaseAuth == null) {
-            val account = authenticate(login, password)
-            if (account == null) {
-                onResult(null, "Firebase Authentication is unavailable")
-            } else if (expectedRole != null && account.role != expectedRole) {
-                onResult(null, "This account is registered as ${account.role.label}")
-            } else {
-                setCurrent(account)
-                onResult(account, null)
-            }
+            onResult(null, "Firebase Authentication is unavailable. Please try again when the service is available.")
             return
         }
 
@@ -357,7 +344,7 @@ class AccountStore(context: Context) {
                                 age = doc.getLong("age")?.toInt() ?: 0,
                                 license = doc.getString("license") ?: "",
                                 login = doc.getString("login") ?: login.trim(),
-                                passwordHash = hash(password),
+                                passwordHash = "",
                                 imageUri = doc.getString("imageUri")?.ifEmpty { null },
                                 gender = doc.getString("gender") ?: "man",
                                 location = doc.getString("location") ?: "Casablanca",
@@ -369,11 +356,7 @@ class AccountStore(context: Context) {
                                 )
                             )
                         } else {
-                            authenticate(login, password)?.copy(
-                                id = uid,
-                                role = AccountRole.DRIVER,
-                                approvalStatus = AccountApprovalStatus.PENDING
-                            )
+                            null
                         }
 
                         if (account == null) {
