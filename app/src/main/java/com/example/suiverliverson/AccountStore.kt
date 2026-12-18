@@ -206,12 +206,10 @@ class AccountStore(context: Context) {
     ) {
         val firebaseAuth = auth
         if (firebaseAuth == null) {
-            val localAccount = register(
-                firstName, lastName, age, license, login, password,
-                imageUri, gender, location, role, companyName
+            onResult(
+                null,
+                "Firebase Authentication is unavailable. Registration is blocked; no local password account will be created."
             )
-            setCurrent(localAccount)
-            onResult(localAccount, null)
             return
         }
 
@@ -325,15 +323,10 @@ class AccountStore(context: Context) {
     ) {
         val firebaseAuth = auth
         if (firebaseAuth == null) {
-            val account = authenticate(login, password)
-            if (account == null) {
-                onResult(null, "Firebase Authentication is unavailable")
-            } else if (expectedRole != null && account.role != expectedRole) {
-                onResult(null, "This account is registered as ${account.role.label}")
-            } else {
-                setCurrent(account)
-                onResult(account, null)
-            }
+            onResult(
+                null,
+                "Firebase Authentication is unavailable. Sign-in is blocked; local password fallback is disabled."
+            )
             return
         }
 
